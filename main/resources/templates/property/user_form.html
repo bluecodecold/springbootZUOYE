@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>用户信息编辑</title>
+  <style>
+    /* 复用之前的卡片样式，保持风格统一 */
+    body { font-family: 'Segoe UI', sans-serif; background-color: #f0f2f5; margin: 0; padding: 0; }
+    .header { background-color: #2196F3; color: white; padding: 15px; text-align: center; }
+    .nav { background-color: #fff; padding: 15px; display: flex; justify-content: center; gap: 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+    .nav a { text-decoration: none; color: #555; font-weight: 500; }
+    .content { padding: 40px 20px; max-width: 600px; margin: 0 auto; }
+    .form-card { background-color: white; border-radius: 12px; padding: 40px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #4a5568; }
+    .form-group input, .form-group select { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; box-sizing: border-box; }
+    .btn-submit { width: 100%; padding: 14px; background-color: #2196F3; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; }
+    .btn-cancel { display: block; text-align: center; margin-top: 15px; text-decoration: none; color: #666; }
+    .tip { font-size: 12px; color: #999; margin-top: 5px; }
+  </style>
+</head>
+<body>
+<div class="header"><h1>物业管理系统</h1></div>
+<div class="nav">
+  <a th:href="@{/property/index}">控制台</a>
+  <a th:href="@{/property/users}">返回用户列表</a>
+</div>
+
+<div class="content">
+  <div class="form-card">
+    <h2 style="text-align: center; margin-bottom: 30px;">👤 用户信息录入</h2>
+
+    <form th:action="@{/property/users/save}" method="post" th:object="${user}">
+      <input type="hidden" th:field="*{id}">
+
+      <div class="form-group">
+        <label>登录用户名 *</label>
+        <input type="text" th:field="*{username}" required placeholder="例如：owner001">
+      </div>
+
+      <div class="form-group">
+        <label>登录密码</label>
+        <input type="text" th:field="*{password}" placeholder="默认密码：123456">
+        <div class="tip">新建用户时若不填，系统将自动设为 123456</div>
+      </div>
+
+      <div class="form-group">
+        <label>真实姓名 *</label>
+        <input type="text" th:field="*{realName}" required placeholder="例如：张三">
+      </div>
+
+      <div class="form-group">
+        <label>联系电话</label>
+        <input type="text" th:field="*{phone}" placeholder="手机号码">
+      </div>
+
+      <div class="form-group">
+        <label>角色分配 *</label>
+        <select th:field="*{role}" required>
+          <option value="">-- 请选择角色 --</option>
+          <option value="1">🏠 业主 (Owner)</option>
+          <option value="2">🏢 物业管理员 (Property)</option>
+          <option value="3">💰 财务人员 (Finance)</option>
+          <option value="4">🛠️ 维修师傅 (Repair)</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn-submit">保存用户</button>
+      <a th:href="@{/property/users}" class="btn-cancel">取消</a>
+    </form>
+  </div>
+</div>
+</body>
+</html>

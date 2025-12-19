@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.property.management.mapper.RepairOrderMapper">
+
+    <!-- ===========================
+         resultMap（含 house、user、repairman）
+         =========================== -->
+    <resultMap id="RepairOrderMap" type="com.property.management.entity.RepairOrder">
+
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="house_id" property="houseId"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="status" property="status"/>
+        <result column="assign_to" property="assignTo"/>
+        <result column="handle_time" property="handleTime"/>
+        <result column="completion_time" property="completionTime"/>
+        <result column="create_time" property="createTime"/>
+
+        <!-- house 信息 -->
+        <association property="house" javaType="com.property.management.entity.House">
+            <id column="h_id" property="id"/>
+            <result column="house_number" property="houseNumber"/>
+            <result column="building" property="building"/>
+            <result column="unit" property="unit"/>
+            <result column="floor" property="floor"/>
+            <result column="area" property="area"/>
+            <result column="house_type" property="houseType"/>
+        </association>
+
+        <!-- user 信息（业主） -->
+        <association property="user" javaType="com.property.management.entity.User">
+            <id column="o_id" property="id"/>
+            <result column="o_username" property="username"/>
+            <result column="o_real_name" property="realName"/>
+            <result column="o_phone" property="phone"/>
+        </association>
+
+        <!-- repairman 信息 -->
+        <association property="repairman" javaType="com.property.management.entity.User">
+            <id column="r_id2" property="id"/>
+            <result column="r_username" property="username"/>
+            <result column="r_real_name" property="realName"/>
+            <result column="r_phone" property="phone"/>
+        </association>
+
+    </resultMap>
+
+    <!-- 公用 SQL：JOIN 三张表 -->
+    <sql id="BaseJoin">
+        FROM repair_order r
+        LEFT JOIN house h ON r.house_id = h.id
+        LEFT JOIN user u1 ON r.user_id = u1.id      <!-- user / 业主 -->
+        LEFT JOIN user u2 ON r.assign_to = u2.id    <!-- repairman -->
+    </sql>
+
+    <sql id="BaseSelect">
+        SELECT
+            r.*,
+            h.id AS h_id, h.house_number, h.building, h.unit, h.floor, h.area, h.house_type,
+            u1.id AS o_id, u1.username AS o_username, u1.real_name AS o_real_name, u1.phone AS o_phone,
+            u2.id AS r_id2, u2.username AS r_username, u2.real_name AS r_real_name, u2.phone AS r_phone
+    </sql>
+
+    <!-- 根据业主ID查询（Owner 看自己的工单） -->
+    <select id="findByOwnerId" resultMap="RepairOrderMap">
+        <include refid="BaseSelect"/>
+        <include refid="BaseJoin"/>
+        WHERE r.user_id = #{ownerId}
+        ORDER BY r.create_time DESC
+    </select>
+
+    <!-- 未分配工单（物业端） -->
+    <select id="findUnassignedOrders" resultMap="RepairOrderMap">
+        <include refid="BaseSelect"/>
+        <include refid="BaseJoin"/>
+        WHERE r.assign_to IS NULL
+        ORDER BY r.create_time DESC
+    </select>
+
+    <!-- 根据维修人员查询 -->
+    <select id="findByAssignee" resultMap="RepairOrderMap">
+        <include refid="BaseSelect"/>
+        <include refid="BaseJoin"/>
+        WHERE r.assign_to = #{assignTo}
+        ORDER BY r.create_time DESC
+    </select>
+
+    <!-- 根据状态 + 维修人员 -->
+    <select id="findByStatusAndAssignee" resultMap="RepairOrderMap">
+        <include refid="BaseSelect"/>
+        <include refid="BaseJoin"/>
+        WHERE r.status = #{status}
+        AND r.assign_to = #{assignTo}
+        ORDER BY r.create_time DESC
+    </select>
+
+    <!-- 根据 ID 查详情 -->
+    <select id="findById" resultMap="RepairOrderMap">
+        <include refid="BaseSelect"/>
+        <include refid="BaseJoin"/>
+        WHERE r.id = #{id}
+    </select>
+
+    <!-- 插入新工单 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO repair_order(user_id, house_id, title, content, status, assign_to, handle_time, completion_time, create_time)
+        VALUES (#{userId}, #{houseId}, #{title}, #{content}, #{status}, #{assignTo}, #{handleTime}, #{completionTime}, #{createTime})
+    </insert>
+
+    <!-- 更新工单 -->
+    <update id="update">
+        UPDATE repair_order
+        SET user_id = #{userId},
+            house_id = #{houseId},
+            title = #{title},
+            content = #{content},
+            status = #{status},
+            assign_to = #{assignTo},
+            handle_time = #{handleTime},
+            completion_time = #{completionTime},
+            create_time = #{createTime}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 分配工单 -->
+    <update id="assignOrder">
+        UPDATE repair_order
+        SET assign_to = #{repairmanId}
+        WHERE id = #{id}
+    </update>
+
+
+    <select id="countByStatusAndAssignee" resultType="int">
+        SELECT count(*) FROM repair_order
+        WHERE status = #{status} AND assign_to = #{assignTo}
+    </select>
+</mapper>

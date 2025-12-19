@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>财务报表</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; }
+        .header { background-color: #FF9800; color: white; padding: 15px; text-align: center; }
+        .nav { background-color: #333; overflow: hidden; }
+        .nav a { float: left; display: block; color: white; text-align: center; padding: 14px 16px; text-decoration: none; }
+        .nav a:hover { background-color: #ddd; color: black; }
+        .content { padding: 20px; max-width: 1000px; margin: 0 auto; }
+
+        .report-header, .report-summary, .report-charts, .report-table {
+            background-color: white; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); padding: 20px; margin-bottom: 20px;
+        }
+
+        .summary-cards { display: flex; justify-content: space-between; gap: 15px; }
+        .summary-card { background-color: #f8f8f8; border-radius: 8px; padding: 15px; flex: 1; text-align: center; }
+        .summary-value { font-size: 24px; font-weight: bold; margin: 10px 0; }
+        .income { color: #388e3c; } .expense { color: #d32f2f; } .profit { color: #1976d2; }
+
+        /* 图表容器必须有高度 */
+        .chart-row { display: flex; gap: 20px; }
+        .chart-container { flex: 1; height: 400px; } /* 给高度，否则图表不显示 */
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background-color: #f8f8f8; }
+
+        .report-filters select { padding: 8px; margin-right: 10px; }
+        .btn { padding: 8px 16px; background-color: #FF9800; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="header"><h1>物业管理系统 - 财务端</h1></div>
+<div class="nav">
+    <a th:href="@{/finance/index}">首页</a>
+    <a th:href="@{/finance/bills}">账单管理</a>
+    <a th:href="@{/finance/payment/records}">收费记录</a>
+    <a th:href="@{/finance/arrears}">欠费统计</a>
+    <a th:href="@{/finance/parking}">停车收费</a>
+    <a th:href="@{/finance/reports}">财务报表</a>
+    <a th:href="@{/logout}">退出登录</a>
+</div>
+
+<div class="content">
+    <div class="report-header">
+        <h2 style="margin-top:0; color:#555;">财务报表中心</h2>
+        <div class="report-filters">
+            <label>年份:</label>
+            <select><option>2023</option><option>2022</option></select>
+            <label>月份:</label>
+            <select><option>全年</option><option>上半年</option></select>
+            <button class="btn" onclick="alert('报表已刷新！')">查询</button>
+        </div>
+    </div>
+
+    <div class="report-summary">
+        <div class="summary-cards">
+            <div class="summary-card">
+                <h3>总收入</h3>
+                <div class="summary-value income">¥ 128,500.00</div>
+            </div>
+            <div class="summary-card">
+                <h3>总支出</h3>
+                <div class="summary-value expense">¥ 45,200.00</div>
+            </div>
+            <div class="summary-card">
+                <h3>净利润</h3>
+                <div class="summary-value profit">¥ 83,300.00</div>
+            </div>
+            <div class="summary-card">
+                <h3>缴费率</h3>
+                <div class="summary-value" style="color: #f57c00;">92.5%</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="report-charts">
+        <div class="chart-row">
+            <div id="trendChart" class="chart-container"></div>
+            <div id="pieChart" class="chart-container"></div>
+        </div>
+    </div>
+
+    <div class="report-table">
+        <h3>近期收支明细</h3>
+        <table>
+            <thead>
+            <tr><th>日期</th><th>类型</th><th>项目</th><th>金额</th><th>经办人</th></tr>
+            </thead>
+            <tbody>
+            <tr><td>2023-12-01</td><td class="income">收入</td><td>物业费收入</td><td>¥ 15,000</td><td>系统自动</td></tr>
+            <tr><td>2023-12-03</td><td class="income">收入</td><td>停车费收入</td><td>¥ 8,500</td><td>李财务</td></tr>
+            <tr><td>2023-12-05</td><td class="expense">支出</td><td>保洁耗材采购</td><td>¥ 2,100</td><td>王经理</td></tr>
+            <tr><td>2023-12-10</td><td class="expense">支出</td><td>电梯维保费</td><td>¥ 5,000</td><td>赵维修</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script type="text/javascript">
+    // --- 图表 1: 月度收支趋势 (柱状图 + 折线图) ---
+    var trendChart = echarts.init(document.getElementById('trendChart'));
+    var trendOption = {
+        title: { text: '月度收支趋势图', left: 'center' },
+        tooltip: { trigger: 'axis' },
+        legend: { data: ['收入', '支出'], bottom: 0 },
+        xAxis: { data: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'] },
+        yAxis: {},
+        series: [
+            {
+                name: '收入',
+                type: 'bar',
+                data: [12000, 13500, 11000, 14000, 15000, 16000, 15500, 17000, 16500, 18000, 17500, 19000],
+                itemStyle: { color: '#388e3c' }
+            },
+            {
+                name: '支出',
+                type: 'line',
+                data: [5000, 4500, 6000, 5500, 7000, 6500, 8000, 7500, 6000, 9000, 8500, 9500],
+                itemStyle: { color: '#d32f2f' }
+            }
+        ]
+    };
+    trendChart.setOption(trendOption);
+
+    // --- 图表 2: 收入分类统计 (饼图) ---
+    var pieChart = echarts.init(document.getElementById('pieChart'));
+    var pieOption = {
+        title: { text: '收入来源占比', left: 'center' },
+        tooltip: { trigger: 'item' },
+        legend: { orient: 'vertical', left: 'left' },
+        series: [
+            {
+                name: '收入来源',
+                type: 'pie',
+                radius: '50%',
+                data: [
+                    { value: 65000, name: '物业费' },
+                    { value: 35000, name: '停车费' },
+                    { value: 15000, name: '广告位收益' },
+                    { value: 8000, name: '临时场地费' },
+                    { value: 5500, name: '其他' }
+                ],
+                emphasis: {
+                    itemStyle: {
+                        shadowBlur: 10,
+                        shadowOffsetX: 0,
+                        shadowColor: 'rgba(0, 0, 0, 0.5)'
+                    }
+                }
+            }
+        ]
+    };
+    pieChart.setOption(pieOption);
+
+    // 窗口大小改变时，图表自动适应
+    window.onresize = function() {
+        trendChart.resize();
+        pieChart.resize();
+    };
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>系统权限管理</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .header {
+            background-color: #2196F3;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        .nav {
+            background-color: #333;
+            overflow: hidden;
+        }
+        .nav a {
+            float: left;
+            display: block;
+            color: white;
+            text-align: center;
+            padding: 14px 16px;
+            text-decoration: none;
+        }
+        .nav a:hover {
+            background-color: #ddd;
+            color: black;
+        }
+        .content {
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .permissions-table {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .permissions-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .permissions-table th,
+        .permissions-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .permissions-table th {
+            background-color: #f8f8f8;
+            font-weight: bold;
+            color: #555;
+        }
+        .permissions-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        .role {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .role-owner {
+            background-color: #e1bee7;
+            color: #7b1fa2;
+        }
+        .role-property {
+            background-color: #bbdefb;
+            color: #1976d2;
+        }
+        .role-finance {
+            background-color: #c8e6c9;
+            color: #388e3c;
+        }
+        .role-repair {
+            background-color: #ffccbc;
+            color: #e64a19;
+        }
+        .update-form {
+            display: inline-block;
+        }
+        .update-form select {
+            padding: 4px;
+            margin-right: 4px;
+        }
+        .update-form button {
+            padding: 4px 8px;
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>物业管理系统 - 物业端</h1>
+</div>
+<div class="nav">
+    <a th:href="@{/property/index}">首页</a>
+    <a th:href="@{/property/users}">业主管理</a>
+    <a th:href="@{/property/houses}">房产管理</a>
+    <a th:href="@{/property/repair/orders}">工单分配</a>
+    <a th:href="@{/property/announcements}">公告管理</a>
+    <a th:href="@{/property/parking}">停车位管理</a>
+    <a th:href="@{/property/permissions}">系统权限</a>
+    <a th:href="@{/logout}">退出登录</a>
+</div>
+<div class="content">
+    <h2>系统权限管理</h2>
+    <div class="permissions-table">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>用户名</th>
+                <th>姓名</th>
+                <th>手机号</th>
+                <th>当前角色</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="user : ${users}">
+                <td th:text="${user.id}"></td>
+                <td th:text="${user.username}"></td>
+                <td th:text="${user.realName}"></td>
+                <td th:text="${user.phone}"></td>
+                <td>
+                    <span class="role role-owner" th:if="${user.role == 1}">业主</span>
+                    <span class="role role-property" th:if="${user.role == 2}">物业</span>
+                    <span class="role role-finance" th:if="${user.role == 3}">财务</span>
+                    <span class="role role-repair" th:if="${user.role == 4}">维修</span>
+                </td>
+
+                <td>
+                    <form th:action="@{/property/permissions/update/{id}(id=${user.id})}" method="post" class="update-form">
+                        <select name="role">
+                            <option th:value="1" th:selected="${user.role eq 1}">业主</option>
+                            <option th:value="2" th:selected="${user.role eq 2}">物业</option>
+                            <option th:value="3" th:selected="${user.role eq 3}">财务</option>
+                            <option th:value="4" th:selected="${user.role eq 4}">维修</option>
+                        </select>
+                        <button type="submit">更新</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <div th:if="${users.isEmpty()}">
+        <p>暂无用户信息</p>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.property.management.mapper.HouseMapper">
+
+    <resultMap id="BaseResultMap" type="com.property.management.entity.House">
+        <id column="id" property="id" jdbcType="BIGINT" /> <!-- 改为 BIGINT -->
+        <result column="house_number" property="houseNumber" jdbcType="VARCHAR" />
+        <result column="building" property="building" jdbcType="VARCHAR" />
+        <result column="unit" property="unit" jdbcType="VARCHAR" />
+        <result column="floor" property="floor" jdbcType="INTEGER" />
+        <result column="area" property="area" jdbcType="DOUBLE" />
+        <result column="house_type" property="houseType" jdbcType="VARCHAR" />
+        <result column="status" property="status" jdbcType="INTEGER" />
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP" />
+    </resultMap>
+
+    <select id="findByOwnerId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT * FROM house WHERE user_id = #{userId}
+    </select>
+
+    <select id="findById" parameterType="java.lang.Long" resultMap="BaseResultMap"> <!-- 改为 Long -->
+        SELECT
+        *
+        FROM
+        house
+        WHERE
+        id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT * FROM house;
+    </select>
+
+
+    <delete id="delete">
+        DELETE FROM house WHERE id = #{id}
+    </delete>
+
+    <insert id="insert" parameterType="com.property.management.entity.House" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO house(user_id, house_number, building, unit, floor, area, house_type, status, create_time)
+        VALUES(#{userId}, #{houseNumber}, #{building}, #{unit}, #{floor}, #{area}, #{houseType}, #{status}, #{createTime})
+    </insert>
+
+    <update id="update" parameterType="com.property.management.entity.House">
+        UPDATE house
+        SET house_number = #{houseNumber},
+            user_id = #{userId},  building = #{building},
+            unit = #{unit},
+            floor = #{floor},
+            area = #{area},
+            house_type = #{houseType},
+            status = #{status}
+        WHERE id = #{id}
+    </update>
+</mapper>

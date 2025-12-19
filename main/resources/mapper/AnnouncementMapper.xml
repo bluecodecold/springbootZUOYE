@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.property.management.mapper.AnnouncementMapper">
+
+    <select id="findAll" resultType="com.property.management.entity.Announcement">
+        SELECT * FROM announcement ORDER BY create_time DESC
+    </select>
+
+    <select id="findById" resultType="com.property.management.entity.Announcement">
+        SELECT * FROM announcement WHERE id = #{id}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO announcement(title, content, create_time)
+        VALUES(#{title}, #{content}, #{createTime})
+    </insert>
+
+    <update id="update">
+        UPDATE announcement
+        SET title = #{title}, content = #{content}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM announcement WHERE id = #{id}
+    </delete>
+
+</mapper>

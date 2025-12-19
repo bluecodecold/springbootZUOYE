@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>欠费统计</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; }
+        .header { background-color: #FF9800; color: white; padding: 15px; text-align: center; }
+        .nav { background-color: #333; overflow: hidden; }
+        .nav a { float: left; display: block; color: white; text-align: center; padding: 14px 16px; text-decoration: none; }
+        .nav a:hover { background-color: #ddd; color: black; }
+        .content { padding: 20px; max-width: 1000px; margin: 0 auto; }
+        .stats-cards { display: flex; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; }
+        .stat-card { background-color: white; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); padding: 20px; flex: 1; margin: 0 10px 15px 0; min-width: 200px; }
+        .stat-card h3 { margin-top: 0; color: #555; font-size: 16px; }
+        .stat-value { font-size: 32px; font-weight: bold; margin: 10px 0; }
+        .total-amount { color: #f44336; }
+        .overdue-amount { color: #ff9800; }
+        .overdue-count { color: #f57c00; }
+        .most-overdue { color: #9c27b0; }
+        .search-bar { margin-bottom: 20px; text-align: right; }
+        .search-bar input { padding: 8px; border: 1px solid #ddd; border-radius: 4px; margin-right: 8px; }
+        .search-bar button { padding: 8px 16px; background-color: #FF9800; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .arrears-table { background-color: white; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); overflow: hidden; }
+        .arrears-table table { width: 100%; border-collapse: collapse; }
+        .arrears-table th, .arrears-table td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        .arrears-table th { background-color: #f8f8f8; font-weight: bold; color: #555; }
+        .arrears-table tr:hover { background-color: #f5f5f5; }
+        .status { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        .status-overdue { background-color: #ffeb3b; color: #f57c00; }
+        .status-severe { background-color: #ffcccc; color: #d32f2f; }
+        .days-overdue { font-weight: bold; color: #f44336; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>物业管理系统 - 财务端</h1>
+</div>
+<div class="nav">
+    <a th:href="@{/finance/index}">首页</a>
+    <a th:href="@{/finance/bills}">账单管理</a>
+    <a th:href="@{/finance/payment/records}">收费记录</a>
+    <a th:href="@{/finance/arrears}">欠费统计</a>
+    <a th:href="@{/finance/parking}">停车收费</a>
+    <a th:href="@{/finance/reports}">财务报表</a>
+    <a th:href="@{/logout}">退出登录</a>
+</div>
+<div class="content">
+    <h2>欠费统计</h2>
+    <div class="stats-cards">
+        <div class="stat-card">
+            <h3>总欠费金额</h3>
+            <div class="stat-value total-amount" th:text="${totalArrears != null ? '¥' + totalArrears : '¥0.00'}"></div>
+        </div>
+        <div class="stat-card">
+            <h3>逾期欠费金额</h3>
+            <div class="stat-value overdue-amount" th:text="${totalArrears != null ? '¥' + totalArrears : '¥0.00'}"></div>
+        </div>
+        <div class="stat-card">
+            <h3>逾期业主数</h3>
+            <div class="stat-value overdue-count" th:text="${overdueList != null ? overdueList.size() : 0}"></div>
+        </div>
+        <div class="stat-card">
+            <h3>最长逾期天数</h3>
+            <div class="stat-value most-overdue">15天</div>
+        </div>
+    </div>
+    <div class="search-bar">
+        <input type="text" placeholder="搜索业主姓名或房屋编号">
+        <button>搜索</button>
+    </div>
+    <div class="arrears-table">
+        <table>
+            <thead>
+            <tr>
+                <th>业主姓名</th>
+                <th>房屋编号</th>
+                <th>欠费金额</th>
+                <th>截止日期</th>
+                <th>状态</th>
+                <th>联系方式</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="overdue : ${overdueList}">
+                <td th:text="${overdue.house?.user?.realName} ?: '未知业主'"></td>
+
+                <td th:text="${overdue.house?.houseNumber} ?: '未知'"></td>
+
+                <td th:text="'¥' + ${overdue.amount}"></td>
+
+                <td th:text="${#dates.format(overdue.dueDate, 'yyyy-MM-dd')}"></td>
+
+                <td>
+                    <span class="status status-overdue">逾期</span>
+                </td>
+
+                <td th:text="${overdue.house?.user?.phone} ?: '暂无'"></td>
+
+                <td>
+                    <a href="#" style="color: #2196F3; text-decoration: none; margin-right: 8px;">详情</a>
+                    <button onclick="alert('催缴短信已发送！')">发送催缴</button>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <div th:if="${overdueList == null or overdueList.isEmpty()}">
+        <p>暂无欠费记录</p>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>车位编辑</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background-color: #f0f2f5; margin: 0; padding: 0; }
+    .header { background-color: #2196F3; color: white; padding: 15px; text-align: center; }
+    .nav { background-color: #fff; padding: 15px; display: flex; justify-content: center; gap: 20px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+    .nav a { text-decoration: none; color: #555; font-weight: 500; }
+    .content { padding: 40px 20px; max-width: 600px; margin: 0 auto; }
+    .form-card { background-color: white; border-radius: 12px; padding: 40px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #4a5568; }
+    .form-group input, .form-group select { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; box-sizing: border-box; }
+    .btn-submit { width: 100%; padding: 14px; background-color: #2196F3; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; }
+    .btn-cancel { display: block; text-align: center; margin-top: 15px; text-decoration: none; color: #666; }
+  </style>
+</head>
+<body>
+<div class="header"><h1>物业管理系统</h1></div>
+<div class="nav">
+  <a th:href="@{/property/index}">控制台</a>
+  <a th:href="@{/property/parking}">返回车位列表</a>
+</div>
+
+<div class="content">
+  <div class="form-card">
+    <h2 style="text-align: center; margin-bottom: 30px;"
+        th:text="${parking.id == null ? '🅿️ 新增车位' : '📝 编辑车位信息'}"></h2>
+
+    <form th:action="@{/property/parking/save}" method="post" th:object="${parking}">
+      <input type="hidden" th:field="*{id}">
+
+      <div class="form-group">
+        <label>车位编号</label>
+        <input type="text" th:field="*{parkingNumber}" placeholder="例如：A-101" required>
+      </div>
+
+      <div class="form-group">
+        <label>车位位置</label>
+        <input type="text" th:field="*{location}" placeholder="例如：地下负一层东区">
+      </div>
+
+      <div class="form-group">
+        <label>占用状态</label>
+        <select th:field="*{status}">
+          <option value="0">空闲 (Available)</option>
+          <option value="1">已占用 (Occupied)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>车主姓名 (选填)</label>
+        <input type="text" th:field="*{ownerName}" placeholder="如果是已占用，请填写车主姓名">
+      </div>
+
+      <button type="submit" class="btn-submit">保存信息</button>
+      <a th:href="@{/property/parking}" class="btn-cancel">取消</a>
+    </form>
+  </div>
+</div>
+</body>
+</html>

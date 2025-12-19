@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.property.management.mapper.UserMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="UserMap" type="com.property.management.entity.User">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="password" column="password"/>
+        <result property="realName" column="real_name"/>
+        <result property="phone" column="phone"/>
+        <result property="email" column="email"/>
+        <result property="address" column="address"/>
+        <result property="role" column="role"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.property.management.entity.User" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user(username, password, real_name, phone, email, address, role, status, create_time)
+        VALUES(#{username}, #{password}, #{realName}, #{phone}, #{email}, #{address}, #{role}, #{status}, #{createTime})
+    </insert>
+
+    <delete id="delete">
+        DELETE FROM user WHERE id = #{id}
+    </delete>
+    <!-- 根据用户名查询 -->
+    <select id="findByUsername" parameterType="String" resultMap="UserMap">
+        SELECT * FROM user WHERE username = #{username} LIMIT 1
+    </select>
+
+    <!-- 根据 Id 查询 -->
+    <select id="findById" parameterType="int" resultMap="UserMap">
+        SELECT * FROM user WHERE id = #{id}
+    </select>
+
+    <!-- 查询所有用户 -->
+    <select id="findAll" resultMap="UserMap">
+        SELECT * FROM user
+    </select>
+
+    <!-- 按角色查询（owner=1, property=2, finance=3, repair=4） -->
+    <select id="findUsersByRole" resultMap="UserMap">
+        SELECT * FROM user WHERE role = #{role}
+    </select>
+
+    <!-- 查询所有维修员 -->
+    <select id="findRepairmen" resultMap="UserMap">
+        SELECT * FROM user WHERE role = 4
+    </select>
+
+    <!-- 更新用户信息 -->
+    <update id="update" parameterType="com.property.management.entity.User">
+        UPDATE user
+        SET username = #{username},
+            real_name = #{realName},
+            password = #{password},
+            phone = #{phone},
+            email = #{email},
+            address = #{address},
+            role = #{role},
+            status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 修改用户角色 -->
+    <update id="updateRole">
+        UPDATE user
+        SET role = #{role}
+        WHERE id = #{id}
+    </update>
+
+</mapper>

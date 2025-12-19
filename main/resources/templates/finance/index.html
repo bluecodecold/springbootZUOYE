@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>财务端 - 首页</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .header {
+            background-color: #FF9800;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        .nav {
+            background-color: #333;
+            overflow: hidden;
+        }
+        .nav a {
+            float: left;
+            display: block;
+            color: white;
+            text-align: center;
+            padding: 14px 16px;
+            text-decoration: none;
+        }
+        .nav a:hover {
+            background-color: #ddd;
+            color: black;
+        }
+        .content {
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .welcome {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+        .welcome h2 {
+            color: #333;
+            margin-top: 0;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        .stat-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            width: 22%;
+            text-align: center;
+        }
+        .stat-card h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #FF9800;
+            margin: 10px 0;
+        }
+        .stat-description {
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>物业管理系统 - 财务端</h1>
+    </div>
+    <div class="nav">
+        <a th:href="@{/finance/index}">首页</a>
+        <a th:href="@{/finance/bills}">账单管理</a>
+        <a th:href="@{/finance/payment/records}">收费记录</a>
+        <a th:href="@{/finance/arrears}">欠费统计</a>
+        <a th:href="@{/finance/parking}">停车收费</a>
+        <a th:href="@{/finance/reports}">财务报表</a>
+        <a th:href="@{/logout}">退出登录</a>
+    </div>
+    <div class="content">
+        <div class="welcome">
+            <h2>欢迎回来，<span th:text="${user.realName}"></span></h2>
+            <p>这是财务端控制面板，您可以在这里管理账单、收费记录、欠费统计等信息。</p>
+        </div>
+        <div class="stats">
+            <div class="stat-card">
+                <h3>本月收入</h3>
+                <div class="stat-number">¥12,500</div>
+                <div class="stat-description">本月已收款项总额</div>
+            </div>
+            <div class="stat-card">
+                <h3>未收账款</h3>
+                <div class="stat-number">¥3,200</div>
+                <div class="stat-description">当前未收款项总额</div>
+            </div>
+            <div class="stat-card">
+                <h3>账单总数</h3>
+                <div class="stat-number">150</div>
+                <div class="stat-description">本月生成账单数量</div>
+            </div>
+            <div class="stat-card">
+                <h3>缴费记录</h3>
+                <div class="stat-number">120</div>
+                <div class="stat-description">本月缴费记录数量</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

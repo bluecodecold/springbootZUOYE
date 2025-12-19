@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>房产信息编辑</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }
+        .header { background-color: #2196F3; color: white; padding: 15px; text-align: center; }
+        .nav { background-color: #333; overflow: hidden; }
+        .nav a { float: left; display: block; color: white; text-align: center; padding: 14px 16px; text-decoration: none; }
+        .nav a:hover { background-color: #ddd; color: black; }
+        .content { padding: 20px; max-width: 600px; margin: 0 auto; }
+
+        .form-card { background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: bold; color: #555; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 16px; }
+
+        .btn-submit { width: 100%; padding: 12px; background-color: #2196F3; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; }
+        .btn-submit:hover { background-color: #1976D2; }
+        .btn-cancel { display: block; text-align: center; margin-top: 15px; text-decoration: none; color: #666; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>物业管理系统 - 物业端</h1>
+</div>
+<div class="nav">
+    <a th:href="@{/property/index}">首页</a>
+    <a th:href="@{/property/houses}">房产管理</a>
+</div>
+
+<div class="content">
+    <div class="form-card">
+        <h2 style="text-align: center; margin-bottom: 20px;"
+            th:text="${house.id == null ? '添加房产' : '编辑房产'}">房产信息</h2>
+
+        <form th:action="@{/property/houses/save}" method="post" th:object="${house}">
+            <input type="hidden" th:field="*{id}">
+
+            <div class="form-group">
+                <label>楼栋号</label>
+                <input type="text" th:field="*{building}" placeholder="例如：1号楼" required>
+            </div>
+
+            <div class="form-group">
+                <label>单元号</label>
+                <input type="text" th:field="*{unit}" placeholder="例如：1单元" required>
+            </div>
+
+            <div class="form-group">
+                <label>楼层</label>
+                <input type="number" th:field="*{floor}" placeholder="例如：10" required>
+            </div>
+
+            <div class="form-group">
+                <label>门牌号</label>
+                <input type="text" th:field="*{houseNumber}" placeholder="例如：1001" required>
+            </div>
+
+            <div class="form-group">
+                <label>面积 (平米)</label>
+                <input type="number" step="0.01" th:field="*{area}" placeholder="例如：89.5" required>
+            </div>
+
+            <div class="form-group">
+                <label>户型</label>
+                <input type="text" th:field="*{houseType}" placeholder="例如：两室一厅">
+            </div>
+
+            <div class="form-group">
+                <label>入住状态</label>
+                <select th:field="*{status}">
+                    <option value="0">空置</option>
+                    <option value="1">已入住</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>归属业主 (分配给谁)</label>
+                <select th:field="*{userId}">
+                    <option value="">-- 暂无业主 (空置) --</option>
+                    <option th:each="u : ${owners}"
+                            th:value="${u.id}"
+                            th:text="${u.realName} + ' (' + ${u.phone} + ')'">
+                    </option>
+                </select>
+            </div>
+            <button type="submit" class="btn-submit">保存信息</button>
+            <a th:href="@{/property/houses}" class="btn-cancel">取消</a>
+        </form>
+    </div>
+</div>
+</body>
+</html>

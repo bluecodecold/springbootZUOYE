@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>工单详情</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background-color: #f4f4f4; padding: 20px; }
+    .container { max-width: 800px; margin: 0 auto; background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    h2 { border-bottom: 2px solid #eee; padding-bottom: 15px; color: #333; }
+    .row { display: flex; margin-bottom: 20px; border-bottom: 1px solid #f9f9f9; padding-bottom: 10px; }
+    .label { width: 120px; font-weight: bold; color: #666; }
+    .value { flex: 1; color: #333; }
+
+    .status-tag { padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; color: white; }
+    .bg-0 { background-color: #f57c00; } /* 待处理 */
+    .bg-1 { background-color: #1976d2; } /* 处理中 */
+    .bg-2 { background-color: #388e3c; } /* 已完成 */
+
+    .btn-back { display: inline-block; margin-top: 20px; padding: 10px 20px; background-color: #666; color: white; text-decoration: none; border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>工单详情 #<span th:text="${order.id}"></span></h2>
+
+  <div class="row">
+    <div class="label">报修标题</div>
+    <div class="value" th:text="${order.title}"></div>
+  </div>
+
+  <div class="row">
+    <div class="label">房屋信息</div>
+    <div class="value" th:text="${order.house?.building} + ' - ' + ${order.house?.houseNumber}"></div>
+  </div>
+
+  <div class="row">
+    <div class="label">报修内容</div>
+    <div class="value" th:text="${order.content}"></div>
+  </div>
+
+  <div class="row">
+    <div class="label">当前状态</div>
+    <div class="value">
+            <span class="status-tag"
+                  th:classappend="'bg-' + ${order.status}"
+                  th:text="${order.status == 0 ? '待处理' : (order.status == 1 ? '处理中' : '已完成')}">
+            </span>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="label">维修师傅</div>
+    <div class="value" th:text="${order.repairman?.realName} ?: '正在安排中...'"></div>
+  </div>
+
+  <div class="row">
+    <div class="label">维修师傅电话</div>
+    <div class="value" th:text="${order.repairman?.phone} ?: '-'"></div>
+  </div>
+
+  <div class="row">
+    <div class="label">提交时间</div>
+    <div class="value" th:text="${#dates.format(order.createTime, 'yyyy-MM-dd HH:mm:ss')}"></div>
+  </div>
+
+  <div class="row" th:if="${order.comments != null}">
+    <div class="label">维修结果/备注</div>
+    <div class="value" style="color: #d32f2f;" th:text="${order.comments}"></div>
+  </div>
+
+  <a th:href="@{/owner/repair/orders}" class="btn-back">返回列表</a>
+</div>
+
+</body>
+</html>

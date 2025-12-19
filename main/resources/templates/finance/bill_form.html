@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>账单编辑</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4; }
+        .form-container { background-color: white; padding: 30px; border-radius: 8px; max-width: 500px; margin: 0 auto; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #333; }
+        input, select { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+        button { background-color: #FF9800; color: white; padding: 12px 20px; border: none; cursor: pointer; width: 100%; border-radius: 4px; font-size: 16px; font-weight: bold; }
+        button:hover { background-color: #F57C00; }
+        .back-link { display: block; text-align: center; margin-top: 15px; text-decoration: none; color: #666; }
+    </style>
+</head>
+<body>
+<div class="form-container">
+    <h2 style="text-align: center;" th:text="${bill.id == null ? '生成新账单' : '编辑账单'}"></h2>
+
+    <form th:action="@{/finance/bills/save}" method="post" th:object="${bill}">
+
+        <input type="hidden" th:field="*{id}">
+        <input type="hidden" th:field="*{status}">
+
+        <div class="form-group">
+            <label>选择房屋：</label>
+            <select th:field="*{houseId}" required>
+                <option th:each="h : ${houses}"
+                        th:value="${h.id}"
+                        th:text="${h.building} + '栋 ' + ${h.unit} + '单元 ' + ${h.houseNumber}"></option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>费用类型：</label>
+            <select th:field="*{billType}">
+                <option value="property">物业费</option>
+                <option value="water">水费</option>
+                <option value="electricity">电费</option>
+                <option value="gas">燃气费</option>
+                <option value="other">其他费用</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>金额 (元)：</label>
+            <input type="number" step="0.01" th:field="*{amount}" required placeholder="0.00">
+        </div>
+
+        <div class="form-group">
+            <label>截止日期：</label>
+            <input type="date" name="dueDate"
+                   th:value="${bill.dueDate != null ? #dates.format(bill.dueDate, 'yyyy-MM-dd') : ''}" required>
+        </div>
+
+        <button type="submit">保存并发布</button>
+    </form>
+
+    <a th:href="@{/finance/bills}" class="back-link">返回列表</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>账单管理</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .header {
+            background-color: #FF9800;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        .nav {
+            background-color: #333;
+            overflow: hidden;
+        }
+        .nav a {
+            float: left;
+            display: block;
+            color: white;
+            text-align: center;
+            padding: 14px 16px;
+            text-decoration: none;
+        }
+        .nav a:hover {
+            background-color: #ddd;
+            color: black;
+        }
+        .content {
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .bills-table {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .bills-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .bills-table th,
+        .bills-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .bills-table th {
+            background-color: #f8f8f8;
+            font-weight: bold;
+            color: #555;
+        }
+        .bills-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        .status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status-unpaid {
+            background-color: #ffcccc;
+            color: #d32f2f;
+        }
+        .status-paid {
+            background-color: #ccffcc;
+            color: #388e3c;
+        }
+        .status-overdue {
+            background-color: #ffeb3b;
+            color: #f57c00;
+        }
+        .bill-type {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .bill-type-water {
+            background-color: #bbdefb;
+            color: #1976d2;
+        }
+        .bill-type-electricity {
+            background-color: #fff3e0;
+            color: #f57c00;
+        }
+        .bill-type-gas {
+            background-color: #e8f5e9;
+            color: #388e3c;
+        }
+        .bill-type-property {
+            background-color: #f3e5f5;
+            color: #7b1fa2;
+        }
+        .search-bar {
+            margin-bottom: 20px;
+            text-align: right;
+        }
+        .search-bar input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .search-bar button {
+            padding: 8px 16px;
+            background-color: #FF9800;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .add-button {
+            margin-bottom: 20px;
+            padding: 8px 16px;
+            background-color: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+        .add-button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>物业管理系统 - 财务端</h1>
+    </div>
+    <div class="nav">
+        <a th:href="@{/finance/index}">首页</a>
+        <a th:href="@{/finance/bills}">账单管理</a>
+        <a th:href="@{/finance/payment/records}">收费记录</a>
+        <a th:href="@{/finance/arrears}">欠费统计</a>
+        <a th:href="@{/finance/parking}">停车收费</a>
+        <a th:href="@{/finance/reports}">财务报表</a>
+        <a th:href="@{/logout}">退出登录</a>
+    </div>
+    <div class="content">
+        <h2>账单管理</h2>
+        <a th:href="@{/finance/bills/add}" class="add-button">生成新账单</a>
+        <div class="search-bar">
+            <input type="text" placeholder="搜索业主姓名或房屋编号">
+            <button>搜索</button>
+        </div>
+        <div class="bills-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>账单编号</th>
+                        <th>业主姓名</th>
+                        <th>房屋编号</th>
+                        <th>账单类型</th>
+                        <th>金额</th>
+                        <th>到期日期</th>
+                        <th>状态</th>
+                        <th>生成日期</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="bill : ${bills}">
+                        <td th:text="${bill.id}"></td>
+                        <td th:text="${bill.house?.user?.realName ?: '未分配'}"></td>
+                        <td th:text="${bill.house?.houseNumber ?: '未知'}"></td>
+                        <td>
+  <span class="bill-type" th:switch="${bill.billType}">
+    <span th:case="'water'" class="bill-type-water">水费</span>
+    <span th:case="'electricity'" class="bill-type-electricity">电费</span>
+    <span th:case="'gas'" class="bill-type-gas">燃气费</span>
+    <span th:case="'property'" class="bill-type-property">物业费</span>
+    <span th:case="*">其他</span>
+  </span>
+                        </td>
+                        <td th:text="'¥' + ${bill.amount}"></td>
+                        <td th:text="${#dates.format(bill.dueDate, 'yyyy-MM-dd')}"></td>
+                        <td>
+  <span class="status"
+        th:classappend="${bill.status == 0 ? ' status-unpaid' : (bill.status == 1 ? ' status-paid' : ' status-overdue')}">
+      <span th:if="${bill.status == 0}">未缴</span>
+      <span th:if="${bill.status == 1}">已缴</span>
+      <span th:if="${bill.status == 2}">逾期</span>
+  </span>
+                        </td>
+                        <td th:text="${#dates.format(bill.createTime, 'yyyy-MM-dd')}"></td>
+                        <td>
+                            <a th:href="@{/finance/bills/edit/{id}(id=${bill.id})}" style="color: #2196F3; text-decoration: none; margin-right: 8px;">编辑</a>
+                            <a th:href="@{/finance/bills/delete/{id}(id=${bill.id})}" style="color: #f44336; text-decoration: none;">删除</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:if="${bills.isEmpty()}">
+            <p>暂无账单信息</p>
+        </div>
+    </div>
+</body>
+</html>

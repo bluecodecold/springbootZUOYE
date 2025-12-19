@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>停车收费</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; }
+        .header { background-color: #FF9800; color: white; padding: 15px; text-align: center; }
+        .nav { background-color: #333; overflow: hidden; }
+        .nav a { float: left; display: block; color: white; text-align: center; padding: 14px 16px; text-decoration: none; }
+        .nav a:hover { background-color: #ddd; color: black; }
+        .content { padding: 20px; max-width: 1000px; margin: 0 auto; }
+        .parking-table { background-color: white; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); overflow: hidden; }
+        .parking-table table { width: 100%; border-collapse: collapse; }
+        .parking-table th, .parking-table td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        .parking-table th { background-color: #f8f8f8; font-weight: bold; color: #555; }
+        .parking-table tr:hover { background-color: #f5f5f5; }
+        .status { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        .status-unpaid { background-color: #ffcccc; color: #d32f2f; }
+        .status-paid { background-color: #ccffcc; color: #388e3c; }
+        .add-button { margin-bottom: 20px; padding: 8px 16px; background-color: #4CAF50; color: white; text-decoration: none; border-radius: 4px; display: inline-block; }
+        .btn-pay { padding: 6px 12px; background-color: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; font-size: 12px; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>物业管理系统 - 财务端</h1>
+</div>
+<div class="nav">
+    <a th:href="@{/finance/index}">首页</a>
+    <a th:href="@{/finance/bills}">账单管理</a>
+    <a th:href="@{/finance/payment/records}">收费记录</a>
+    <a th:href="@{/finance/arrears}">欠费统计</a>
+    <a th:href="@{/finance/parking}">停车收费</a>
+    <a th:href="@{/finance/reports}">财务报表</a>
+    <a th:href="@{/logout}">退出登录</a>
+</div>
+<div class="content">
+    <h2>停车收费管理</h2>
+    <a th:href="@{/finance/parking/fee/add}" class="add-button">添加停车费</a>
+
+    <div class="parking-table">
+        <table>
+            <thead>
+            <tr>
+                <th>收费单号</th>
+                <th>关联房屋</th> <th>业主姓名</th>
+                <th>费用金额</th>
+                <th>缴费状态</th>
+                <th>截止日期</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${parkings}">
+                <td th:text="${p.id}"></td>
+                <td th:text="${p.house?.houseNumber} ?: '未知'"></td>
+                <td th:text="${p.house?.user?.realName} ?: '未分配'"></td>
+                <td th:text="'¥' + ${p.amount}"></td>
+
+                <td>
+                            <span class="status" th:classappend="${p.status == 1 ? 'status-paid' : 'status-unpaid'}">
+                                <span th:if="${p.status == 0}">未缴</span>
+                                <span th:if="${p.status == 1}">已缴</span>
+                            </span>
+                </td>
+
+                <td th:text="${#dates.format(p.dueDate, 'yyyy-MM-dd')}"></td>
+
+                <td>
+                    <a th:href="@{/payment/quickPayParking/{billId}(billId=${p.id})}"
+                       class="btn-pay"
+                       th:if="${p.status == 0}"
+                       onclick="return confirm('确认收取这笔停车费吗？')">收费</a>
+                    <span th:if="${p.status == 1}" style="color: #4CAF50;">完成</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div th:if="${parkings == null or parkings.isEmpty()}">
+        <p style="text-align: center; color: #999;">暂无停车收费记录</p>
+    </div>
+</div>
+</body>
+</html>

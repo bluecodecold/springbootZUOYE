@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>我的账单</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }
+        .header { background-color: #4CAF50; color: white; padding: 15px; text-align: center; }
+        .nav { background-color: #333; overflow: hidden; display: flex; justify-content: center; }
+        .nav a { display: block; color: white; text-align: center; padding: 14px 16px; text-decoration: none; }
+        .nav a:hover { background-color: #ddd; color: black; }
+
+        .content { padding: 40px 20px; max-width: 1000px; margin: 0 auto; }
+
+        /* 筛选栏样式 */
+        .filter-bar {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .filter-label { font-weight: bold; color: #555; margin-right: 15px; }
+        .filter-select { padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; font-size: 14px; }
+
+        /* 表格样式 */
+        .bills-table { background-color: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background-color: #f8f9fa; font-weight: 600; color: #555; }
+        tr:hover { background-color: #f5f5f5; }
+
+        /* 标签样式 */
+        .tag { padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; display: inline-block; }
+        .tag-unpaid { background-color: #ffebee; color: #d32f2f; }
+        .tag-paid { background-color: #e8f5e9; color: #388e3c; }
+        .tag-overdue { background-color: #fff3e0; color: #f57c00; }
+
+        /* 按钮样式 */
+        .btn-pay {
+            background-color: #2196F3; color: white; padding: 6px 12px;
+            text-decoration: none; border-radius: 4px; font-size: 13px; font-weight: bold;
+        }
+        .btn-pay:hover { background-color: #1976d2; }
+
+        .empty-state { text-align: center; padding: 50px; color: #999; font-size: 16px; background: white; border-radius: 8px; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>物业管理系统 - 业主端</h1>
+</div>
+
+<div class="nav">
+    <a th:href="@{/owner/index}">首页</a>
+    <a th:href="@{/owner/profile}">个人信息</a>
+    <a th:href="@{/owner/houses}">房屋信息</a>
+    <a th:href="@{/owner/bills}">账单查询</a> <a th:href="@{/owner/announcements}">公告查看</a>
+    <a th:href="@{/owner/complaint}">投诉建议</a>
+    <a th:href="@{/owner/parking}">停车位查询</a>
+    <a th:href="@{/logout}">退出登录</a>
+</div>
+
+<div class="content">
+    <h2 style="margin-top: 0; color: #333;">我的账单</h2>
+
+    <div class="filter-bar">
+        <form action="/owner/bills" method="get" style="margin: 0; display: flex; align-items: center; width: 100%;">
+
+            <span class="filter-label">状态：</span>
+            <select name="status" class="filter-select" style="margin-right: 15px;">
+                <option value="" th:selected="${currentStatus == null}">全部</option>
+                <option value="0" th:selected="${currentStatus == 0}">🔴 未缴费</option>
+                <option value="1" th:selected="${currentStatus == 1}">🟢 已缴费</option>
+                <option value="2" th:selected="${currentStatus == 2}">⚠️ 已逾期</option>
+            </select>
+
+            <span class="filter-label">类型：</span>
+            <select name="billType" class="filter-select" style="margin-right: 15px;">
+                <option value="" th:selected="${currentType == null or currentType == ''}">全部</option>
+                <option value="property" th:selected="${currentType == 'property'}">🏠 物业费</option>
+                <option value="water" th:selected="${currentType == 'water'}">💧 水费</option>
+                <option value="electricity" th:selected="${currentType == 'electricity'}">⚡ 电费</option>
+                <option value="gas" th:selected="${currentType == 'gas'}">🔥 燃气费</option>
+                <option value="parking" th:selected="${currentType == 'parking'}">🅿️ 停车费</option>
+                <option value="other" th:selected="${currentType == 'other'}">💰 其他</option>
+            </select>
+
+            <span class="filter-label">单号：</span>
+            <input type="text" name="billId" th:value="${currentId}" placeholder="输入账单号"
+                   style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; margin-right: 15px; width: 100px;">
+
+            <button type="submit" style="background-color: #2196F3; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: bold;">
+                🔍 查询
+            </button>
+
+            <a href="/owner/bills" style="margin-left: 10px; font-size: 13px; color: #999; text-decoration: none;">重置</a>
+        </form>
+    </div>
+
+    <div th:if="${bills == null || bills.isEmpty()}" class="empty-state">
+        <p>没有找到符合条件的账单记录</p>
+        <a href="/owner/bills" style="color: #2196F3; text-decoration: none;">查看全部账单</a>
+    </div>
+
+    <div class="bills-table" th:if="${bills != null && !bills.isEmpty()}">
+        <table>
+            <thead>
+            <tr>
+                <th>账单号</th>
+                <th>房屋</th>
+                <th>费用类型</th>
+                <th>金额</th>
+                <th>截止日期</th>
+                <th>状态</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="bill : ${bills}">
+                <td th:text="${bill.id}">1001</td>
+
+                <td th:text="${bill.house?.building} + '-' + ${bill.house?.houseNumber}">1号楼-101</td>
+
+                <td>
+                            <span th:switch="${bill.billType}">
+                                <span th:case="'property'">物业费</span>
+                                <span th:case="'water'">水费</span>
+                                <span th:case="'electricity'">电费</span>
+                                <span th:case="'gas'">燃气费</span>
+                                <span th:case="'parking'">停车费</span>
+                                <span th:case="'other'">其他费用</span>
+                                <span th:case="*">其他</span>
+                            </span>
+                </td>
+
+                <td th:text="'¥' + ${bill.amount}" style="font-weight: bold; color: #333;">¥100.00</td>
+
+                <td th:text="${#dates.format(bill.dueDate, 'yyyy-MM-dd')}">2023-12-31</td>
+
+                <td>
+                    <span th:if="${bill.status == 0}" class="tag tag-unpaid">未缴费</span>
+                    <span th:if="${bill.status == 1}" class="tag tag-paid">已缴费</span>
+                    <span th:if="${bill.status == 2}" class="tag tag-overdue">已逾期</span>
+                </td>
+
+                <td>
+                    <a th:if="${bill.status == 0}"
+                       th:href="@{/payment/quickPay/{billId}(billId=${bill.id})}"
+                       class="btn-pay"
+                       onclick="return confirm('确认支付这笔账单吗？')">在线支付</a>
+
+                    <span th:if="${bill.status == 1}" style="color: #ccc; font-size: 13px;">已完成</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

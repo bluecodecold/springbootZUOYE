@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.property.management.mapper.BillMapper">
+
+    <resultMap id="BillDetailMap" type="com.property.management.entity.Bill">
+        <id column="id" property="id"/>
+        <result column="amount" property="amount"/>
+        <result column="bill_type" property="billType"/>
+        <result column="status" property="status"/>
+        <result column="due_date" property="dueDate"/>
+        <result column="create_time" property="createTime"/>
+
+        <association property="house" javaType="com.property.management.entity.House">
+            <id column="h_id" property="id"/>
+            <result column="house_number" property="houseNumber"/>
+            <result column="building" property="building"/>
+            <result column="unit" property="unit"/>
+            <association property="user" javaType="com.property.management.entity.User">
+                <id column="u_id" property="id"/>
+                <result column="real_name" property="realName"/>
+            </association>
+        </association>
+    </resultMap>
+
+    <select id="findAll" resultMap="BillDetailMap">
+        SELECT
+            b.*,
+            h.id AS h_id, h.house_number, h.building, h.unit,
+            u.id AS u_id, u.real_name
+        FROM bill b
+                 LEFT JOIN house h ON b.house_id = h.id
+                 LEFT JOIN user u ON h.user_id = u.id
+        ORDER BY b.create_time DESC
+    </select>
+
+    <select id="findById" resultMap="BillDetailMap">
+        SELECT
+            b.*,
+            h.id AS h_id, h.house_number, h.building, h.unit,
+            u.id AS u_id, u.real_name
+        FROM bill b
+                 LEFT JOIN house h ON b.house_id = h.id
+                 LEFT JOIN user u ON h.user_id = u.id
+        WHERE b.id = #{id}
+    </select>
+
+    <select id="findBills" resultMap="BillDetailMap">
+        SELECT
+        b.*,
+        h.id AS h_id, h.house_number, h.building, h.unit,
+        u.id AS u_id, u.real_name
+        FROM bill b
+        LEFT JOIN house h ON b.house_id = h.id
+        LEFT JOIN user u ON h.user_id = u.id
+
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (h.house_number LIKE CONCAT('%', #{keyword}, '%')
+                OR u.real_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+
+            <if test="billType != null and billType != ''">
+                AND b.bill_type = #{billType}
+            </if>
+
+            <if test="status != null">
+                AND b.status = #{status}
+            </if>
+        </where>
+
+        ORDER BY b.create_time DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO bill(house_id, bill_type, amount, due_date, status, create_time)
+        VALUES(#{houseId}, #{billType}, #{amount}, #{dueDate}, #{status}, #{createTime})
+    </insert>
+
+    <update id="update">
+        UPDATE bill
+        SET bill_type = #{billType},
+            amount = #{amount},
+            due_date = #{dueDate},
+            status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM bill WHERE id = #{id}
+    </delete>
+
+    <select id="findArrearsBills" resultMap="BillDetailMap">
+        SELECT
+            b.*,
+            h.id AS h_id, h.house_number, h.building, h.unit,
+            u.id AS u_id, u.real_name
+        FROM bill b
+                 LEFT JOIN house h ON b.house_id = h.id
+                 LEFT JOIN user u ON h.user_id = u.id
+        WHERE b.status = 0
+    </select>
+
+    <select id="findByOwnerId" resultMap="BillDetailMap">
+        SELECT
+        b.*,
+        h.id AS h_id, h.house_number, h.building, h.unit,
+        u.id AS u_id, u.real_name
+        FROM bill b
+        LEFT JOIN house h ON b.house_id = h.id
+        LEFT JOIN user u ON h.user_id = u.id
+
+        WHERE h.user_id = #{ownerId}
+
+        <if test="status != null">
+            AND b.status = #{status}
+        </if>
+
+        <if test="billType != null and billType != ''">
+            AND b.bill_type = #{billType}
+        </if>
+
+        <if test="billId != null">
+            AND b.id = #{billId}
+        </if>
+
+        ORDER BY b.create_time DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>车位管理</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }
+        .header { background-color: #2196F3; color: white; padding: 15px; text-align: center; }
+        .nav { background-color: #333; overflow: hidden; }
+        .nav a { float: left; display: block; color: white; text-align: center; padding: 14px 16px; text-decoration: none; }
+        .nav a:hover { background-color: #ddd; color: black; }
+        .content { padding: 20px; max-width: 1000px; margin: 0 auto; }
+        .btn-add { display: inline-block; padding: 10px 20px; background-color: #4CAF50; color: white; border-radius: 4px; text-decoration: none; margin-bottom: 15px; }
+
+        table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background-color: #f8f8f8; }
+
+        .tag { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        .tag-free { background-color: #e8f5e9; color: #388e3c; }
+        .tag-busy { background-color: #ffebee; color: #d32f2f; }
+    </style>
+</head>
+<body>
+<div class="header"><h1>物业管理系统</h1></div>
+<div class="nav">
+    <a th:href="@{/property/index}">首页</a>
+    <a th:href="@{/property/parking}">车位管理</a>
+</div>
+
+<div class="content">
+    <h2>停车位管理</h2>
+    <a th:href="@{/property/parking/add}" class="btn-add">+ 新增车位</a>
+
+    <table>
+        <thead>
+        <tr>
+            <th>编号</th>
+            <th>位置</th>
+            <th>状态</th>
+            <th>车主</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${parkings}">
+            <td th:text="${p.parkingNumber}">A-001</td>
+            <td th:text="${p.location}">负一楼</td>
+            <td>
+                <span th:if="${p.status == 0}" class="tag tag-free">空闲</span>
+                <span th:if="${p.status == 1}" class="tag tag-busy">已占用</span>
+            </td>
+            <td th:text="${p.ownerName} ?: '-'">-</td>
+            <td>
+                <a th:href="@{/property/parking/edit/{id}(id=${p.id})}" style="color: #2196F3">编辑</a>
+                <a th:href="@{/property/parking/delete/{id}(id=${p.id})}" style="color: red; margin-left: 10px;" onclick="return confirm('删除?')">删除</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <p th:if="${parkings == null || parkings.isEmpty()}" style="text-align:center; color:#999;">暂无车位数据</p>
+</div>
+</body>
+</html>

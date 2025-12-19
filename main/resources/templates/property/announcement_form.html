@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>公告编辑</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f2f5;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+
+    /* 顶部导航栏 */
+    .header {
+      background-color: #2196F3;
+      color: white;
+      padding: 15px 0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .header h1 {
+      margin: 0;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 500;
+    }
+    .nav {
+      background-color: #fff;
+      padding: 0 20px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+    .nav a {
+      padding: 15px 20px;
+      text-decoration: none;
+      color: #555;
+      font-weight: 500;
+      transition: color 0.3s;
+      border-bottom: 2px solid transparent;
+    }
+    .nav a:hover {
+      color: #2196F3;
+      border-bottom: 2px solid #2196F3;
+    }
+
+    /* 主内容区域 */
+    .content {
+      padding: 40px 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    /* 表单卡片 */
+    .form-card {
+      background-color: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      padding: 40px;
+      transition: transform 0.2s;
+    }
+
+    .form-title {
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 30px;
+      color: #2c3e50;
+      font-size: 28px;
+      border-bottom: 2px solid #f0f2f5;
+      padding-bottom: 15px;
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #4a5568;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .form-group input[type="text"],
+    .form-group textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 16px;
+      box-sizing: border-box;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      outline: none;
+      background-color: #fff;
+    }
+
+    /* 输入框聚焦效果 */
+    .form-group input[type="text"]:focus,
+    .form-group textarea:focus {
+      border-color: #2196F3;
+      box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+    }
+
+    .form-group textarea {
+      min-height: 250px; /* 让内容框更高 */
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    /* 按钮区域 */
+    .button-group {
+      display: flex;
+      gap: 15px;
+      margin-top: 30px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+
+    .btn-submit {
+      background-color: #2196F3;
+      color: white;
+      box-shadow: 0 4px 6px rgba(33, 150, 243, 0.2);
+    }
+    .btn-submit:hover {
+      background-color: #1976d2;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 8px rgba(33, 150, 243, 0.3);
+    }
+
+    .btn-cancel {
+      background-color: #e2e8f0;
+      color: #4a5568;
+    }
+    .btn-cancel:hover {
+      background-color: #cbd5e0;
+      color: #2d3748;
+    }
+
+    /* 提示文字 */
+    .form-tip {
+      font-size: 13px;
+      color: #718096;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>物业管理系统</h1>
+</div>
+
+<div class="nav">
+  <a th:href="@{/property/index}">控制台首页</a>
+  <a th:href="@{/property/announcements}">返回公告列表</a>
+</div>
+
+<div class="content">
+  <div class="form-card">
+    <h2 class="form-title" th:text="${announcement.id == null ? '✨ 发布新公告' : '📝 编辑公告内容'}"></h2>
+
+    <form th:action="@{/property/announcements/save}" method="post" th:object="${announcement}">
+
+      <input type="hidden" th:field="*{id}">
+
+      <div class="form-group">
+        <label for="title">公告标题</label>
+        <input type="text" id="title" th:field="*{title}" required
+               placeholder="请输入简明扼要的标题（例如：关于小区停水的通知）">
+        <div class="form-tip">建议标题在 30 字以内，突出重点。</div>
+      </div>
+
+      <div class="form-group">
+        <label for="content">公告详情</label>
+        <textarea id="content" th:field="*{content}" required
+                  placeholder="请输入详细的公告内容..."></textarea>
+      </div>
+
+      <div class="button-group">
+        <a th:href="@{/property/announcements}" class="btn btn-cancel">取消</a>
+        <button type="submit" class="btn btn-submit">
+          <span th:text="${announcement.id == null ? '立即发布' : '保存修改'}"></span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+</body>
+</html>

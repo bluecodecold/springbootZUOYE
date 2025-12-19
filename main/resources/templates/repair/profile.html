@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>个人信息</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .header {
+            background-color: #2196F3;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        .nav {
+            background-color: #333;
+            overflow: hidden;
+        }
+        .nav a {
+            float: left;
+            display: block;
+            color: white;
+            text-align: center;
+            padding: 14px 16px;
+            text-decoration: none;
+        }
+        .nav a:hover {
+            background-color: #ddd;
+            color: black;
+        }
+        .content {
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .profile-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        .profile-title {
+            margin-top: 0;
+            color: #555;
+            margin-bottom: 20px;
+        }
+        .profile-info {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        .info-section {
+            flex: 1;
+            min-width: 300px;
+            margin-bottom: 20px;
+        }
+        .info-item {
+            margin-bottom: 15px;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        .info-value {
+            color: #333;
+        }
+        .work-stats {
+            background-color: #f8f8f8;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .stats-title {
+            margin-top: 0;
+            color: #555;
+            margin-bottom: 15px;
+        }
+        .stats-grid {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        .stat-item {
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.05);
+            margin: 5px;
+        }
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2196F3;
+        }
+        .stat-label {
+            color: #555;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        .update-form {
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+        .form-title {
+            color: #555;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .form-actions {
+            text-align: right;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .btn-primary {
+            background-color: #2196F3;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #1976d2;
+        }
+        .btn-cancel {
+            background-color: #9e9e9e;
+            color: white;
+        }
+        .btn-cancel:hover {
+            background-color: #757575;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>物业管理系统 - 维修端</h1>
+    </div>
+    <div class="nav">
+        <a th:href="@{/repair/index}">首页</a>
+        <a th:href="@{/repair/orders}">工单管理</a>
+        <a th:href="@{/repair/profile}">个人信息</a>
+        <a th:href="@{/logout}">退出登录</a>
+    </div>
+    <div class="content">
+        <div class="profile-container">
+            <h2 class="profile-title">个人信息</h2>
+            <div class="profile-info">
+                <div class="info-section">
+                    <div class="info-item">
+                        <div class="info-label">用户名</div>
+                        <div class="info-value">repair_user</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">真实姓名</div>
+                        <div class="info-value">王师傅</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">性别</div>
+                        <div class="info-value">男</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">联系电话</div>
+                        <div class="info-value">13800138000</div>
+                    </div>
+                </div>
+                <div class="info-section">
+                    <div class="info-item">
+                        <div class="info-label">邮箱</div>
+                        <div class="info-value">wang@example.com</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">维修技能</div>
+                        <div class="info-value">水电维修, 管道疏通, 家电维修</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">入职时间</div>
+                        <div class="info-value">2022-01-15</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">当前状态</div>
+                        <div class="info-value">在岗</div>
+                    </div>
+                </div>
+            </div>
+            <div class="work-stats">
+                <h3 class="stats-title">工作统计</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number">156</div>
+                        <div class="stat-label">累计完成工单</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">4.8</div>
+                        <div class="stat-label">平均评分</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">98%</div>
+                        <div class="stat-label">完成率</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">23</div>
+                        <div class="stat-label">本月完成</div>
+                    </div>
+                </div>
+            </div>
+            <div class="update-form">
+                <h3 class="form-title">更新个人信息</h3>
+                <form>
+                    <div class="form-group">
+                        <label for="realName">真实姓名</label>
+                        <input type="text" id="realName" value="王师傅">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">联系电话</label>
+                        <input type="tel" id="phone" value="13800138000">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">邮箱</label>
+                        <input type="email" id="email" value="wang@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="skills">维修技能</label>
+                        <input type="text" id="skills" value="水电维修, 管道疏通, 家电维修">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-cancel">取消</button>
+                        <button type="submit" class="btn btn-primary">保存更新</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

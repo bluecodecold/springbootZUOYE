@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.property.management.mapper.PaymentRecordMapper">
+
+    <resultMap id="PaymentDetailMap" type="com.property.management.entity.PaymentRecord">
+        <id column="id" property="id"/>
+        <result column="bill_id" property="billId"/>
+        <result column="amount" property="amount"/>
+        <result column="payment_method" property="paymentMethod"/>
+        <result column="payment_time" property="paymentTime"/>
+        <result column="remark" property="remark"/>
+
+        <association property="bill" javaType="com.property.management.entity.Bill">
+            <id column="b_id" property="id"/>
+            <result column="bill_type" property="billType"/>
+
+            <association property="house" javaType="com.property.management.entity.House">
+                <result column="house_number" property="houseNumber"/>
+
+                <association property="user" javaType="com.property.management.entity.User">
+                    <result column="real_name" property="realName"/>
+                </association>
+            </association>
+        </association>
+    </resultMap>
+
+    <select id="findAll" resultMap="PaymentDetailMap">
+        SELECT
+        p.*,
+        b.id as b_id, b.bill_type,
+        h.house_number,
+        u.real_name
+        FROM payment_record p
+        LEFT JOIN bill b ON p.bill_id = b.id
+        LEFT JOIN house h ON b.house_id = h.id
+        LEFT JOIN user u ON h.user_id = u.id
+
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (u.real_name LIKE CONCAT('%', #{keyword}, '%')
+                OR h.house_number LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+
+            <if test="billType != null and billType != ''">
+                AND b.bill_type = #{billType}
+            </if>
+        </where>
+
+        ORDER BY p.payment_time DESC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO payment_record(bill_id, user_id, amount, payment_method, payment_time, remark)
+        VALUES(#{billId}, #{userId}, #{amount}, #{paymentMethod}, #{paymentTime}, #{remark})
+    </insert>
+
+    <select id="findById" resultType="com.property.management.entity.PaymentRecord">
+        SELECT * FROM payment_record WHERE id = #{id}
+    </select>
+    <update id="update"> UPDATE payment_record SET remark=#{remark} WHERE id=#{id} </update>
+    <delete id="delete"> DELETE FROM payment_record WHERE id=#{id} </delete>
+
+</mapper>

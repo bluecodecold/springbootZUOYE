@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>提交报修</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        .nav {
+            background-color: #333;
+            overflow: hidden;
+        }
+        .nav a {
+            float: left;
+            display: block;
+            color: white;
+            text-align: center;
+            padding: 14px 16px;
+            text-decoration: none;
+        }
+        .nav a:hover {
+            background-color: #ddd;
+            color: black;
+        }
+        .content {
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .repair-form {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .repair-form h2 {
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+        .form-group select,
+        .form-group input[type="text"],
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            font-family: Arial, sans-serif;
+        }
+        .form-group textarea {
+            height: 150px;
+            resize: vertical;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        .submit-button {
+            padding: 12px 24px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .submit-button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>物业管理系统 - 业主端</h1>
+    </div>
+    <div class="nav">
+        <a th:href="@{/owner/index}">首页</a>
+        <a th:href="@{/owner/profile}">个人信息</a>
+        <a th:href="@{/owner/houses}">房屋信息</a>
+        <a th:href="@{/owner/announcements}">社区公告</a>
+        <a th:href="@{/owner/bills}">账单查询</a>
+        <a th:href="@{/owner/repair/submit}">报修提交</a>
+        <a th:href="@{/owner/repair/orders}">工单查询</a>
+        <a th:href="@{/logout}">退出登录</a>
+    </div>
+    <div class="content">
+        <div class="repair-form">
+            <h2>提交报修申请</h2>
+            <form th:action="@{/owner/repair/submit}" method="post">
+                <div class="form-group">
+                    <label for="houseId">选择房屋</label>
+                    <select id="houseId" name="houseId" required>
+                        <option value="">请选择房屋</option>
+                        <option th:each="house : ${houses}"
+                                th:value="${house.id}"
+                                th:text="${house.building} + ' ' + ${house.unit} + ' ' + ${house.floor} + '层 ' + ${house.houseNumber}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="title">报修标题</label>
+                    <input type="text" id="title" name="title" required placeholder="请输入报修标题">
+                </div>
+                <div class="form-group">
+                    <label for="content">报修内容</label>
+                    <textarea id="content" name="content" required placeholder="请详细描述报修内容，包括具体位置、故障情况等"></textarea>
+                </div>
+                <button type="submit" class="submit-button">提交报修</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>收费记录</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .header {
+            background-color: #FF9800;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        .nav {
+            background-color: #333;
+            overflow: hidden;
+        }
+        .nav a {
+            float: left;
+            display: block;
+            color: white;
+            text-align: center;
+            padding: 14px 16px;
+            text-decoration: none;
+        }
+        .nav a:hover {
+            background-color: #ddd;
+            color: black;
+        }
+        .content {
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .records-table {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .records-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .records-table th,
+        .records-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .records-table th {
+            background-color: #f8f8f8;
+            font-weight: bold;
+            color: #555;
+        }
+        .records-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        .payment-method {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .payment-method-cash {
+            background-color: #fff3e0;
+            color: #f57c00;
+        }
+        .payment-method-bank {
+            background-color: #bbdefb;
+            color: #1976d2;
+        }
+        .payment-method-alipay {
+            background-color: #e8f5e9;
+            color: #388e3c;
+        }
+        .payment-method-wechat {
+            background-color: #ffecb3;
+            color: #f57c00;
+        }
+        .search-bar {
+            margin-bottom: 20px;
+            text-align: right;
+        }
+        .search-bar input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-right: 8px;
+        }
+        .search-bar button {
+            padding: 8px 16px;
+            background-color: #FF9800;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .filter-options {
+            margin-bottom: 15px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .filter-options label {
+            margin-right: 15px;
+            font-weight: bold;
+        }
+        .filter-options select {
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-right: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>物业管理系统 - 财务端</h1>
+    </div>
+    <div class="nav">
+        <a th:href="@{/finance/index}">首页</a>
+        <a th:href="@{/finance/bills}">账单管理</a>
+        <a th:href="@{/finance/payment/records}">收费记录</a>
+        <a th:href="@{/finance/arrears}">欠费统计</a>
+        <a th:href="@{/finance/parking}">停车收费</a>
+        <a th:href="@{/finance/reports}">财务报表</a>
+        <a th:href="@{/logout}">退出登录</a>
+    </div>
+    <div class="content">
+        <h2>收费记录</h2>
+        <div class="form-group">
+            <label>缴费类型</label>
+            <select name="billType" class="form-input">
+                <option value="">全部类型</option>
+                <option value="property" th:selected="${currentType == 'property'}">物业费</option>
+                <option value="water" th:selected="${currentType == 'water'}">水费</option>
+                <option value="electricity" th:selected="${currentType == 'electricity'}">电费</option>
+                <option value="gas" th:selected="${currentType == 'gas'}">燃气费</option>
+                <option value="parking" th:selected="${currentType == 'parking'}">停车费</option>
+                <option value="other" th:selected="${currentType == 'other'}">其他</option>
+            </select>
+        </div>
+        <div class="search-bar">
+            <input type="text" placeholder="搜索业主姓名或房屋编号">
+            <button>搜索</button>
+        </div>
+        <div class="records-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>记录编号</th>
+                        <th>业主姓名</th>
+                        <th>房屋编号</th>
+                        <th>账单类型</th>
+                        <th>金额</th>
+                        <th>支付方式</th>
+                        <th>缴费日期</th>
+                        <th>操作人员</th>
+                        <th>备注</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="payment : ${payments}">
+                        <td th:text="${payment.id}"></td>
+                        <td th:text="${payment.bill.house.user?.realName} ?: '未知'"></td>                        <td th:text="${payment.bill.house.houseNumber}"></td>
+                        <td th:text="${payment.bill.billType}"></td>
+                        <td th:text="'¥' + ${payment.amount}"></td>
+                        <td>
+                            <span class="payment-method" th:switch="${payment.paymentMethod}">
+                                <span th:case="'cash'" class="payment-method-cash">现金</span>
+                                <span th:case="'bank'" class="payment-method-bank">银行转账</span>
+                                <span th:case="'alipay'" class="payment-method-alipay">支付宝</span>
+                                <span th:case="'wechat'" class="payment-method-wechat">微信</span>
+                            </span>
+
+                        </td>
+                        <td th:text="${#dates.format(payment.paymentTime, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                        <td>系统自动</td>
+                        <td th:text="${payment.remark}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:if="${#lists.isEmpty(payments)}">
+            <p>暂无收费记录</p>
+        </div>
+    </div>
+</body>
+</html>
